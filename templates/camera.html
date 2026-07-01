@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Antrenament Live</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #222; color: white; text-align: center; margin: 0; padding: 20px; }
+        .workout-container { display: flex; flex-direction: column; align-items: center; }
+        
+        .header-container { margin-bottom: 15px; }
+        .workout-title { font-size: 2em; margin-bottom: 5px; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
+        .workout-set { font-size: 1.5em; font-weight: bold; margin-top: 0; color: #ddd; }
+
+        .video-box { 
+            position: relative; 
+            display: inline-block; 
+            border: 4px solid #4CAF50; 
+            border-radius: 12px; 
+            box-shadow: 0 8px 16px rgba(76, 175, 80, 0.3); 
+            overflow: hidden; 
+            width: 100%;
+            max-width: 960px; 
+            line-height: 0; 
+        }
+        .video-box img { 
+            width: 100%; 
+            height: auto; 
+            display: block; 
+        }
+
+        .feedback-container { margin-top: 25px; width: 100%; max-width: 900px; text-align: left; }
+        .data-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;}
+        
+        .exercise-feedback { 
+            font-size: 1.5em; font-weight: bold; margin: 0; 
+            background-color: rgba(0, 0, 0, 0.5); padding: 10px 20px;
+            border-radius: 8px; text-shadow: 1px 1px 2px rgba(0,0,0,0.8); border: 1px solid rgba(255,255,255,0.1);
+        }
+        .workout-score { 
+            font-size: 1.8em; font-weight: bold; color: #FFD700; margin: 0; 
+            background-color: rgba(0, 0, 0, 0.5); padding: 10px 20px;
+            border-radius: 8px; text-shadow: 1px 1px 2px rgba(0,0,0,0.8); border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .ai-message { background-color: rgba(0, 0, 0, 0.6); padding: 15px; border-radius: 8px; border-left: 5px solid #2196F3; font-size: 1.1em; font-style: italic; box-shadow: 0 4px 6px rgba(0,0,0,0.3);}
+        #ai-message-text { color: white; }
+        .nav { margin-top: 30px; }
+        .btn-back { background-color: #f44336; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; transition: 0.2s;}
+        .btn-back:hover { background-color: #d32f2f; box-shadow: 0 2px 8px rgba(244, 67, 54, 0.4);}
+    </style>
+</head>
+<body>
+    <div class="workout-container">
+        <div class="header-container">
+            <h1 class="workout-title">Antrenament Live: {{ exercitiu }}</h1>
+            <p id="workout-set" class="workout-set">Set: 0/0</p>
+        </div>
+
+        <div class="video-box">
+            <img src="{{ url_for('video_feed') }}" alt="Webcam feed">
+        </div>
+
+        <div class="feedback-container">
+            <div class="data-row">
+                <p id="exercise-feedback" class="exercise-feedback">Gata de început!</p>
+                <p id="workout-score" class="workout-score">Așteptare...</p>
+            </div>
+            
+            <div id="ai-message-box" class="ai-message" style="display: none;">
+                <p><strong>💡 Sfat AI:</strong> <span id="ai-message-text"></span></p>
+            </div>
+        </div>
+
+        <div class="nav">
+            <a href="/" class="btn-back">⬅ Înapoi la Meniu</a>
+        </div>
+    </div>
+
+    <script>
+        function updateWorkoutData() {
+            fetch('/get_workout_data')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('workout-set').textContent = `Set: ${data.set_curent}/${data.target_seturi}`;
+                    
+                    // Verificare specifica pentru Plank (target_repetari este 0 la Plank)
+                    if (data.target_repetari === 0) {
+                        document.getElementById('workout-score').textContent = `Timp: ${data.repetari_curente} secunde`;
+                    } else {
+                        document.getElementById('workout-score').textContent = `Repetări: ${data.repetari_curente}/${data.target_repetari}`;
+                    }
+                    
+                    const feedbackElement = document.getElementById('exercise-feedback');
+                    feedbackElement.textContent = `Status: ${data.feedback}`;
+                    feedbackElement.style.color = data.culoare_text_hex; 
+
+                    const aiMessageBox = document.getElementById('ai-message-box');
+                    const aiMessageText = document.getElementById('ai-message-text');
+                    if (data.mesaj_ai) {
+                        aiMessageText.textContent = data.mesaj_ai;
+                        aiMessageBox.style.display = 'block';
+                        if (data.mesaj_ai.includes("detectata")) {
+                            aiMessageBox.style.borderLeftColor = "#f44336"; 
+                        } else {
+                            aiMessageBox.style.borderLeftColor = "#4CAF50"; 
+                        }
+                    } else {
+                        aiMessageBox.style.display = 'none'; 
+                    }
+                })
+                .catch(error => console.error('Error fetching workout data:', error));
+        }
+        setInterval(updateWorkoutData, 500);
+    </script>
+</body>
+</html>

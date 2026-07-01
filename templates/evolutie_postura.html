@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Evoluție Posturală</title>
+    <!-- Importăm Chart.js pentru grafice -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #111; color: white; text-align: center; padding: 20px; }
+        .card { max-width: 800px; margin: auto; background: rgba(255,255,255,0.05); padding: 30px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);}
+        h2 { color: #9C27B0; }
+        .chart-container { position: relative; height: 400px; width: 100%; margin-top: 20px;}
+        .info { margin-top: 20px; color: #aaa; font-size: 0.9em; }
+        .btn-home { display: inline-block; background-color: #4CAF50; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; margin-top: 20px;}
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>📈 Evoluția Simetriei Tale Posturale</h2>
+        <p>Cu cât liniile se apropie mai mult de <b>0 cm</b>, cu atât postura ta este mai corectă și mai simetrică!</p>
+        
+        <div class="chart-container">
+            <canvas id="posturaChart"></canvas>
+        </div>
+        
+        <p class="info">Sunt analizate datele din ultimele tale scanări. Fă scanări regulate pentru a-ți urmări progresul.</p>
+        
+        <a href="/" class="btn-home">⬅ Înapoi la Meniu</a>
+    </div>
+
+    <script>
+        // Preluăm datele trimise din Python
+        const dateGrafic = {{ chart_data | safe }};
+        
+        const ctx = document.getElementById('posturaChart').getContext('2d');
+        const posturaChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: dateGrafic.labels,
+                datasets: [
+                    {
+                        label: 'Asimetrie Umeri (cm)',
+                        data: dateGrafic.umeri,
+                        borderColor: '#2196F3',
+                        backgroundColor: 'rgba(33, 150, 243, 0.2)',
+                        borderWidth: 3,
+                        tension: 0.4, // Face curba lină
+                        fill: true
+                    },
+                    {
+                        label: 'Asimetrie Șolduri (cm)',
+                        data: dateGrafic.bazin,
+                        borderColor: '#ff9800',
+                        backgroundColor: 'rgba(255, 152, 0, 0.2)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: 'Diferență (Centimetri)', color: '#fff' },
+                        ticks: { color: '#aaa' },
+                        grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                    },
+                    x: {
+                        ticks: { color: '#aaa' },
+                        grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                    }
+                },
+                plugins: {
+                    legend: { labels: { color: '#fff' } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

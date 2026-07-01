@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Înregistrare - Antrenament</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 350px; text-align: center; }
+        input, button { width: 90%; padding: 10px; margin-top: 10px; margin-bottom: 15px; font-size: 16px; border-radius: 5px; border: 1px solid #ccc; }
+        button { background-color: #4CAF50; color: white; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #45a049; }
+        .error { color: red; font-weight: bold; margin-bottom: 15px; }
+        a { color: #2196F3; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>📝 Creează un Cont</h2>
+        
+        {% if eroare %}
+            <div class="error">{{ eroare }}</div>
+        {% endif %}
+
+        <form action="/register" method="POST">
+            <input type="text" name="nickname" placeholder="Alege un Nickname unic" required>
+            <input type="password" name="parola1" placeholder="Introdu Parola" required>
+            <input type="password" name="parola2" placeholder="Confirmă Parola" required>
+            <button type="submit">Înregistrează-te</button>
+        </form>
+        <p>Ai deja cont? <a href="/login">Mergi la Login</a></p>
+    </div>
+</body>
+</html>

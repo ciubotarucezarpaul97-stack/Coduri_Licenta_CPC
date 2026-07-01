@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Istoric Antrenamente</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 0; padding: 20px; text-align: center; 
+            background-image: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.85)), 
+                              url("{{ url_for('static', filename='images/fundal.webp') }}");
+            background-size: cover; background-position: center; background-attachment: fixed; color: white; 
+        }
+        
+        .container { 
+            max-width: 800px; margin: auto; background-color: #000000; padding: 30px; border-radius: 12px; 
+            box-shadow: 0 8px 16px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1);
+        }
+        h2 { color: #fff; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); }
+        .btn-back { display: inline-block; background-color: #f44336; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; margin-bottom: 20px; transition: 0.3s;}
+        .btn-back:hover { background-color: #d32f2f; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; text-align: center; color: white;}
+        th, td { padding: 12px; border: 1px solid #444; }
+        th { background-color: rgba(76, 175, 80, 0.8); color: white; }
+        .rand-principal { background-color: rgba(255, 255, 255, 0.05); cursor: pointer; transition: 0.2s; }
+        .rand-principal:hover { background-color: rgba(255, 255, 255, 0.1); }
+        .buton-expandare { background-color: #2196F3; color: white; border: none; padding: 8px 15px; border-radius: 5px; font-weight: bold; cursor: pointer; pointer-events: none; }
+        
+        .rand-detalii { display: none; background-color: rgba(0, 0, 0, 0.4); }
+        .tabel-intern { width: 95%; margin: 10px auto; border: 2px dashed #4CAF50; background-color: transparent;}
+        .tabel-intern th { background-color: rgba(129, 199, 132, 0.3); color: #81C784; font-size: 14px; border-color: #555;}
+        .tabel-intern td { font-size: 14px; border-color: #555;}
+        .chart-container { width: 100%; height: 300px; margin-top: 20px; margin-bottom: 30px; background: rgba(255,255,255,0.05); border-radius: 8px; padding: 10px; box-sizing: border-box;}
+        select { padding: 10px; font-size: 16px; border-radius: 5px; margin-bottom: 10px; background-color: #222; color: white; border: 1px solid #555; outline: none;}
+        select:focus { border-color: #4CAF50; }
+
+        .pozitiv { color: #4CAF50; font-weight: bold; }
+        .negativ { color: #f44336; font-weight: bold; }
+        .neutru { color: #aaa; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="/" class="btn-back">⬅ Înapoi la Meniu</a>
+    <h2>📊 Progresul Tău</h2>
+
+    <label for="selectExercitiu"><strong>Afișează grafic pentru: </strong></label>
+    <select id="selectExercitiu" onchange="updateChart()">
+        <option value="Flotari">Flotări</option>
+        <option value="Genoflexiuni">Genoflexiuni</option>
+        <option value="Jumping Jacks">Jumping Jacks</option>
+        <option value="Plank">Plank</option>
+    </select>
+
+    <div class="chart-container">
+        <canvas id="myChart"></canvas>
+    </div>
+
+    <hr style="border-color: rgba(255,255,255,0.1);">
+    
+    <h2>📅 Istoric Sesiuni</h2>
+    <table>
+        <tr>
+            <th>Acțiune</th>
+            <th>Data Antrenamentului</th>
+            <th>Durata estimată</th>
+        </tr>
+        
+        {% for antrenament in istoric %}
+        <tr class="rand-principal" onclick="toggleDetalii('detalii-{{ antrenament.nr }}')">
+            <td><button class="buton-expandare">Antrenament #{{ antrenament.nr }} 🔽</button></td>
+            <td><strong>{{ antrenament.data_afisare }}</strong></td>
+            <td>{{ antrenament.durata }}</td>
+        </tr>
+        
+        <tr id="detalii-{{ antrenament.nr }}" class="rand-detalii">
+            <td colspan="3" style="padding: 0;">
+                <table class="tabel-intern">
+                    <tr>
+                        <th>Exercițiu</th>
+                        <th>Seturi</th>
+                        <th>Target Mediu / Set</th>
+                        <th>Progres evoluție</th>
+                    </tr>
+                    {% for ex in antrenament.exercitii %}
+                    <tr>
+                        <td><strong>{{ ex.nume }}</strong></td>
+                        <td>{{ ex.seturi }}</td>
+                        <td>{{ ex.repetari }}{% if ex.nume == 'Plank' %} secunde{% endif %}</td>
+                        <td>
+                            {% if ex.progres > 0 %}
+                                <span class="pozitiv">⬆️ +{{ ex.progres }} {% if ex.nume == 'Plank' %}sec{% else %}reps{% endif %}</span>
+                            {% elif ex.progres < 0 %}
+                                <span class="negativ">⬇️ {{ ex.progres }} {% if ex.nume == 'Plank' %}sec{% else %}reps{% endif %}</span>
+                            {% else %}
+                                <span class="neutru">➖ menținere</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<script>
+    function toggleDetalii(id_rand) {
+        var rand = document.getElementById(id_rand);
+        if (rand.style.display === "table-row") {
+            rand.style.display = "none";
+        } else {
+            rand.style.display = "table-row";
+        }
+    }
+
+    const chartData = {{ date_chart | safe }};
+    let ctx = document.getElementById('myChart').getContext('2d');
+    let myChartInstance;
+
+    Chart.defaults.color = '#ccc';
+    Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.1)';
+
+    function updateChart() {
+        const selectie = document.getElementById('selectExercitiu').value;
+        const dateExercitiu = chartData[selectie];
+
+        if (myChartInstance) { myChartInstance.destroy(); }
+        
+        let customLabel = selectie === "Plank" ? 'Total Secunde Executate (toate seturile)' : 'Total repetări executate';
+
+        myChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: dateExercitiu.labels,
+                datasets: [{
+                    label: customLabel,
+                    data: dateExercitiu.data,
+                    borderColor: '#4CAF50',
+                    backgroundColor: 'rgba(76, 175, 80, 0.2)',
+                    borderWidth: 3,
+                    pointRadius: 5,
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { 
+                    y: { beginAtZero: true } 
+                },
+                plugins: {
+                    legend: {
+                        labels: { color: 'white' }
+                    }
+                }
+            }
+        });
+    }
+
+    window.onload = updateChart;
+</script>
+
+</body>
+</html>

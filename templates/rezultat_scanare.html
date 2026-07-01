@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rezultat Scanare</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #111; color: white; text-align: center; padding: 20px; }
+        .card { max-width: 700px; margin: auto; background: rgba(255,255,255,0.05); padding: 30px; border-radius: 12px; text-align: left; border: 1px solid rgba(255,255,255,0.1);}
+        h1 { color: #4CAF50; text-align: center;}
+        .mesaj-principal { font-size: 1.3em; padding: 15px; border-radius: 8px; margin-bottom: 25px; text-align: center; font-weight: bold;}
+        .grav { background-color: rgba(244, 67, 54, 0.2); color: #ff5252; border: 1px solid #ff5252;}
+        .mediu { background-color: rgba(255, 152, 0, 0.2); color: #ffb74d; border: 1px solid #ffb74d;}
+        .ok { background-color: rgba(76, 175, 80, 0.2); color: #81c784; border: 1px solid #81c784;}
+        
+        details { background: rgba(0,0,0,0.5); padding: 15px; margin-bottom: 15px; border-radius: 8px; border-left: 4px solid #2196F3; cursor: pointer;}
+        summary { font-size: 1.2em; font-weight: bold; outline: none; }
+        .content { margin-top: 10px; font-size: 1em; color: #ddd; line-height: 1.5; padding-top: 10px; border-top: 1px solid #444;}
+        
+        .btn-home { display: block; text-align: center; background-color: #4CAF50; color: white; padding: 15px; text-decoration: none; border-radius: 5px; font-weight: bold; margin-top: 30px;}
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>📊 Raport Postural</h1>
+        
+        <div class="mesaj-principal {{ clasa_severitate }}">
+            {{ mesaj_principal }}
+        </div>
+
+        <details>
+            <summary>👤 Înclinarea Capului / Cervical (Head Tilt): {{ date.cap_diff }} cm</summary>
+            <div class="content">
+                <strong>Analiză:</strong> Capul tău este ușor înclinat pe o parte față de axa centrală. Aceasta este o consecință a lucrului prelungit la monitoare prost poziționate sau a posturii asimetrice ("Text Neck").<br><br>
+                <strong>Exerciții Recomandate:</strong> <i>Aplecări Laterale ale Capului</i> (stretching) și <i>Ridicări din Umeri (Shrugs)</i> pentru a întări baza cervicală.
+            </div>
+        </details>
+
+        <details>
+            <summary>📐 Aliniamentul Umerilor (Shoulder Drop): {{ date.umeri_diff }} cm</summary>
+            <div class="content">
+                <strong>Analiză:</strong> Un umăr este mai lăsat decât celălalt. Aceasta apare des de la purtatul genții pe un umăr sau statul asimetric la birou.<br><br>
+                <strong>Exercițiu Recomandat:</strong> <i>Ridicări Y-T</i> (3 seturi x 12 repetări). Te va ajuta să echilibrezi tensiunea din mușchii trapezi și deltoizi.
+            </div>
+        </details>
+
+        <details>
+            <summary>⚖️ Aliniamentul Bazinului (Hip Drop): {{ date.bazin_diff }} cm</summary>
+            <div class="content">
+                <strong>Analiză:</strong> Șoldurile tale nu sunt perfect orizontale. Poate indica un dezechilibru al mușchilor fesieri sau lombari.<br><br>
+                <strong>Exercițiu Recomandat:</strong> <i>Fandări</i> (3 seturi x 10 repetări/picior). Izolarea fiecărui picior va forța egalizarea forței musculare de o parte și de alta a bazinului.
+            </div>
+        </details>
+
+        <details>
+            <summary>ℹ️ Detalii Tehnice (A4 Calibrare)</summary>
+            <div class="content">
+                Referință cm/pixel: {{ date.cm_per_pixel }}<br>
+                Acuratețe detecție foaie A4: {{ date.a4_status }}
+            </div>
+        </details>
+
+        <a href="/" class="btn-home">Înapoi la Meniul Principal</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Configurare Antrenament</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8)), 
+                              url("{{ url_for('static', filename='images/fundal.webp') }}");
+            background-size: cover; 
+            background-position: center; 
+            background-attachment: fixed;
+            color: white; 
+        }
+        
+        .card { 
+            background: rgba(0, 0, 0, 0.6); 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 8px 16px rgba(0,0,0,0.5); 
+            width: 400px; 
+            text-align: center; 
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(5px); 
+        }
+        
+        select, button { 
+            width: 100%; 
+            padding: 12px; 
+            margin-top: 10px; 
+            margin-bottom: 20px; 
+            font-size: 16px; 
+            border-radius: 5px; 
+            border: 1px solid #555; 
+            background-color: #222; 
+            color: white;
+            box-sizing: border-box; 
+            outline: none;
+        }
+        select:focus { border-color: #4CAF50; }
+        
+        .btn-start { background-color: #4CAF50; color: white; border: none; cursor: pointer; font-weight: bold; transition: 0.3s;}
+        .btn-start:hover { background-color: #45a049; box-shadow: 0 0 10px rgba(76, 175, 80, 0.5); }
+        .btn-logout { background-color: #f44336; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none; font-size: 14px; display: inline-block; margin-top: -10px; margin-bottom: 20px; transition: 0.3s;}
+        .btn-logout:hover { background-color: #d32f2f; }
+        
+        .btn-scan { background-color: #9C27B0; color: white; padding: 12px; border-radius: 5px; text-decoration: none; font-weight: bold; display: block; margin-top: 10px; transition: 0.3s;}
+        .btn-scan:hover { background-color: #7B1FA2; box-shadow: 0 0 10px rgba(156, 39, 176, 0.5);}
+
+        .btn-evolutie { background-color: #ff9800; color: white; padding: 12px; border-radius: 5px; text-decoration: none; font-weight: bold; display: block; margin-top: 10px; transition: 0.3s;}
+        .btn-evolutie:hover { background-color: #f57c00; box-shadow: 0 0 10px rgba(255, 152, 0, 0.5);}
+
+        .btn-istoric { background-color: #2196F3; color: white; padding: 12px; border-radius: 5px; text-decoration: none; font-weight: bold; display: block; margin-top: 10px; transition: 0.3s;}
+        .btn-istoric:hover { background-color: #1976D2; box-shadow: 0 0 10px rgba(33, 150, 243, 0.5);}
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>🏋️ Salut, {{ utilizator }}!</h2>
+        <a href="/logout" class="btn-logout">Deconectare</a>
+        
+        <form action="/start" method="POST">
+            <label>Alege Exercițiul:</label>
+            <select name="exercitiu" id="exercitiuSelect" onchange="updateForm()">
+                <option value="Flotari">Flotări</option>
+                <option value="Genoflexiuni">Genoflexiuni</option>
+                <option value="Jumping Jacks">Jumping Jacks</option>
+                <option value="Plank">Plank (Planșa)</option>
+                <option value="Fandari">Fandări (Lunges)</option>
+                <option value="RidicariYT">Ridicări Y-T (Spate)</option>
+                <!-- CELE DOUĂ EXERCIȚII NOI PENTRU GÂT -->
+                <option value="Shrugs">Ridicări din Umeri (Shrugs)</option>
+                <option value="NeckBends">Aplecări Laterale Gât</option>
+            </select>
+
+            <label>Număr Seturi:</label>
+            <select name="seturi">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+            </select>
+
+            <label id="repetariLabel">Repetări per set:</label>
+            <select name="repetari" id="repetariSelect">
+            </select>
+
+            <button type="submit" class="btn-start">Începe Antrenamentul!</button>
+        </form>
+
+        <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.2); margin-bottom: 20px;">
+        
+        <a href="/scanare_info" class="btn-scan">🩺 Scanare Posturală AI</a>
+        <a href="/evolutie_postura" class="btn-evolutie">📈 Vezi Evoluția Posturii</a>
+        <a href="/istoric" class="btn-istoric">📊 Antrenamentele tale</a>
+    </div>
+
+    <script>
+        function updateForm() {
+            var exSelect = document.getElementById("exercitiuSelect").value;
+            var repSelect = document.getElementById("repetariSelect");
+            var repLabel = document.getElementById("repetariLabel");
+            
+            if (exSelect === "Plank") {
+                repLabel.innerText = "Timp (Cronometru Inteligent):";
+                repSelect.innerHTML = '<option value="0">-</option>';
+            } else {
+                repLabel.innerText = "Repetări per set:";
+                repSelect.innerHTML = `
+                    <option value="6">6</option>
+                    <option value="8">8</option>
+                    <option value="10" selected>10</option>
+                    <option value="12">12</option>
+                    <option value="14">14</option>
+                    <option value="16">16</option>
+                    <option value="18">18</option>
+                    <option value="20">20</option>
+                    <option value="22">22</option>
+                    <option value="24">24</option>
+                    <option value="26">26</option>
+                    <option value="28">28</option>
+                    <option value="30">30</option>
+                `;
+            }
+        }
+        window.onload = updateForm;
+    </script>
+</body>
+</html>
